@@ -1,0 +1,116 @@
+node_app  | Node server listening on port 3000
+nginx_proxy  | /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+nginx_proxy  | /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+nginx_proxy  | /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+nginx_proxy  | 10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf
+pg_db        | The files belonging to this database system will be owned by user "postgres".
+pg_db        | This user must also own the server process.
+nginx_proxy  | 10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf
+nginx_proxy  | /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+pg_db        | 
+pg_db        | The database cluster will be initialized with locale "en_US.utf8".
+pg_db        | The default database encoding has accordingly been set to "UTF8".
+pg_db        | The default text search configuration will be set to "english".
+pg_db        | 
+pg_db        | Data page checksums are disabled.
+pg_db        | 
+pg_db        | fixing permissions on existing directory /var/lib/postgresql/data ... ok
+pg_db        | creating subdirectories ... ok
+pg_db        | selecting dynamic shared memory implementation ... posix
+pg_db        | selecting default max_connections ... 100
+pg_db        | selecting default shared_buffers ... 128MB
+nginx_proxy  | /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+nginx_proxy  | /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+nginx_proxy  | /docker-entrypoint.sh: Configuration complete; ready for start up
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:45:45 +0000] "GET / HTTP/1.1" 200 86 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:45:55 +0000] "GET / HTTP/1.1" 200 86 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:46:06 +0000] "GET / HTTP/1.1" 200 86 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:46:16 +0000] "GET / HTTP/1.1" 200 86 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:46:26 +0000] "GET / HTTP/1.1" 200 86 "-" "Wget"
+pg_db        | selecting default time zone ... UTC
+pg_db        | creating configuration files ... ok
+pg_db        | running bootstrap script ... ok
+pg_db        | sh: line 0: locale: not found
+pg_db        | 2026-12-09 06:45:30.308 UTC [35] WARNING:  no usable system locales were found
+pg_db        | performing post-bootstrap initialization ... ok
+pg_db        | syncing data to disk ... ok
+pg_db        | 
+pg_db        | 
+pg_db        | Success. You can now start the database server using:
+pg_db        | 
+pg_db        |     pg_ctl -D /var/lib/postgresql/data -l logfile start
+pg_db        | 
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:46:37 +0000] "GET / HTTP/1.1" 200 86 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:46:47 +0000] "GET / HTTP/1.1" 200 86 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:46:57 +0000] "GET / HTTP/1.1" 200 86 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:47:07 +0000] "GET / HTTP/1.1" 200 86 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:47:18 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+pg_db        | initdb: warning: enabling "trust" authentication for local connections
+pg_db        | initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+pg_db        | waiting for server to start....2026-12-09 06:45:31.573 UTC [41] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+pg_db        | 2026-12-09 06:45:31.576 UTC [41] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+pg_db        | 2026-12-09 06:45:31.584 UTC [44] LOG:  database system was shut down at 2026-12-09 06:45:31 UTC
+pg_db        | 2026-12-09 06:45:31.593 UTC [41] LOG:  database system is ready to accept connections
+pg_db        |  done
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:47:28 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:47:38 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:47:49 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:47:59 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:48:09 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:48:19 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:48:30 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:48:40 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:48:50 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:49:00 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+pg_db        | server started
+pg_db        | CREATE DATABASE
+pg_db        | 
+pg_db        | 
+pg_db        | /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+pg_db        | 
+pg_db        | waiting for server to shut down....2026-12-09 06:45:31.814 UTC [41] LOG:  received fast shutdown request
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:49:11 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:49:21 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:49:31 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:49:41 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:49:52 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:50:02 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:50:12 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:50:22 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:50:33 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:50:43 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:50:53 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:51:03 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:51:14 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:51:24 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:51:34 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 172.18.0.1 - - [09/Dec/2026:06:51:35 +0000] "GET / HTTP/1.1" 200 87 "-" "curl/8.18.0"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:51:44 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:51:55 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:52:05 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:52:15 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+pg_db        | 2026-12-09 06:45:31.815 UTC [41] LOG:  aborting any active transactions
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:52:26 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+pg_db        | 2026-12-09 06:45:31.872 UTC [41] LOG:  background worker "logical replication launcher" (PID 47) exited with exit code 1
+pg_db        | 2026-12-09 06:45:31.873 UTC [42] LOG:  shutting down
+pg_db        | 2026-12-09 06:45:31.874 UTC [42] LOG:  checkpoint starting: shutdown immediate
+pg_db        | 2026-12-09 06:45:31.923 UTC [42] LOG:  checkpoint complete: wrote 935 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.022 s, sync=0.021 s, total=0.050 s; sync files=301, longest=0.002 s, average=0.001 s; distance=4355 kB, estimate=4355 kB; lsn=0/1949CE0, redo lsn=0/1949CE0
+pg_db        | 2026-12-09 06:45:31.977 UTC [41] LOG:  database system is shut down
+pg_db        |  done
+pg_db        | server stopped
+pg_db        | 
+pg_db        | PostgreSQL init process complete; ready for start up.
+pg_db        | 
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:52:36 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:52:46 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:52:57 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:53:07 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+nginx_proxy  | 127.0.0.1 - - [09/Dec/2026:06:53:17 +0000] "GET / HTTP/1.1" 200 87 "-" "Wget"
+pg_db        | 2026-12-09 06:45:32.056 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+pg_db        | 2026-12-09 06:45:32.057 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+pg_db        | 2026-12-09 06:45:32.057 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+pg_db        | 2026-12-09 06:45:32.070 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+pg_db        | 2026-12-09 06:45:32.077 UTC [57] LOG:  database system was shut down at 2026-12-09 06:45:31 UTC
+pg_db        | 2026-12-09 06:45:32.086 UTC [1] LOG:  database system is ready to accept connections
+pg_db        | 2026-12-09 06:50:32.089 UTC [55] LOG:  checkpoint starting: time
+pg_db        | 2026-12-09 06:50:38.836 UTC [55] LOG:  checkpoint complete: wrote 70 buffers (0.4%); 0 WAL file(s) added, 0 removed, 0 recycled; write=6.732 s, sync=0.004 s, total=6.747 s; sync files=48, longest=0.002 s, average=0.001 s; distance=218 kB, estimate=218 kB; lsn=0/19810C8, redo lsn=0/19807D0
