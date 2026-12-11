@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: app
+data:
+  APP_NAME: node-pg-demo
+  PORT: "3000"
+  PGHOST: postgres.db.svc.cluster.local
+  PGPORT: "5432"
+  PGDATABASE: appdb
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-db-secret
+  namespace: app
+type: Opaque
+stringData:
+  PGUSER: appuser
+  PGPASSWORD: ChangeMe123

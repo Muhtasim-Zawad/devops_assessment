@@ -1,0 +1,31 @@
+# Run on demand: kubectl apply -f k8s/ops/pg-restore-job.yaml
+# Restores /backup/latest.sql (edit the file name to restore an older dump)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pg-restore
+  namespace: db
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        role: db-client
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: restore
+          image: postgres:16-alpine
+          envFrom:
+            - secretRef:
+                name: postgres-secret
+          command: ["/bin/sh", "-c"]
+          args:
+            - PGPASSWORD=$POSTGRES_PASSWORD psql -v ON_ERROR_STOP=1 -h postgres -U $POSTGRES_USER -d $POSTGRES_DB -f /backup/latest.sql
+          volumeMounts:
+            - name: backup
+              mountPath: /backup
+      volumes:
+        - name: backup
+          persistentVolumeClaim:
+            claimName: backup-pvc

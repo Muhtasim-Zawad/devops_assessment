@@ -1,0 +1,70 @@
+# Automated backup: daily 02:00, keeps 7 days, latest copy in /backup/latest.sql
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: pg-backup
+  namespace: db
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            role: db-client
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              image: postgres:16-alpine
+              envFrom:
+                - secretRef:
+                    name: postgres-secret
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -e
+                  F=/backup/appdb-$(date +%Y%m%d-%H%M%S).sql
+                  PGPASSWORD=$POSTGRES_PASSWORD pg_dump -h postgres -U $POSTGRES_USER --clean --if-exists $POSTGRES_DB > $F
+                  cp $F /backup/latest.sql
+                  find /backup -name 'appdb-*.sql' -mtime +7 -delete
+                  ls -lh /backup
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+          volumes:
+            - name: backup
+              persistentVolumeClaim:
+                claimName: backup-pvc
+---
+# Storage capacity monitoring: every 15 min, job fails (visible in kubectl get jobs) above 80%
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: pg-storage-check
+  namespace: db
+spec:
+  schedule: "*/15 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: check
+              image: busybox:1.36
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  USED=$(df -P /data | awk 'NR==2{print $5}' | tr -d %)
+                  du -sh /data
+                  echo "postgres volume usage: ${USED}%"
+                  [ "$USED" -lt 80 ] || { echo "ALERT: postgres storage above 80%"; exit 1; }
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                  readOnly: true
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: postgres-pvc

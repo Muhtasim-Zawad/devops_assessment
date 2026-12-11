@@ -1,7 +1,7 @@
 # Task 1 — Docker Network Configuration & Deployment Documentation
 
 This document describes the Docker network topology and the deployment procedure for the
-three-tier stack defined in [`docker-compose.yml`](./docker-compose.yml):
+three-tier stack defined in [`docker-compose.yml`](../docker/docker-compose.yml):
 
 | Service | Container    | Image                | Role                                | Host port | Internal port |
 |---------|--------------|----------------------|-------------------------------------|-----------|---------------|
@@ -72,7 +72,7 @@ Do not rely on these addresses: on the user-defined bridge network Docker provid
 service discovery**, so containers address each other by service/container name.
 
 - `nginx` reaches the API via `app:3000` (see the `upstream node_backend` block in
-  [`nginx/nginx.conf`](./nginx/nginx.conf)).
+  [`nginx/nginx.conf`](../docker/nginx/nginx.conf)).
 - `app` reaches the database via `db:5432` (`DB_HOST=db`, `DB_PORT=5432` in `.env`).
 
 Connectivity was verified both ways:
@@ -114,7 +114,7 @@ reducing the exposed attack surface.
 ### 2.2 Environment configuration
 
 Runtime settings come from `docker/.env`. A template is provided in
-[`.env.example`](./.env.example):
+[`.env.example`](../docker/.env.example):
 
 ```dotenv
 PORT=3000
@@ -145,7 +145,7 @@ docker compose up -d --build
 Compose will, in order:
 
 1. Pull `postgres:16-alpine` and `nginx:1.27-alpine`, and build `docker-app` from
-   [`Dockerfile`](./Dockerfile) (`npm ci --omit=dev`, then copy `app/src`).
+   [`Dockerfile`](../docker/Dockerfile) (`npm ci --omit=dev`, then copy `app/src`).
 2. Create the `docker_app_net` bridge network and the `docker_pgdata` volume.
 3. Start `pg_db`, wait for its `pg_isready` healthcheck.
 4. Start `node_app` (`depends_on: db: condition: service_healthy`), wait for its `/health` check.
@@ -410,7 +410,7 @@ are reachable exclusively inside `docker_app_net`.
 muhtasim-zawad@zawad-pc:~/Documents/projects/devops_assessment/docker$ docker compose logs > container_logs.txt
 ```
 
-The output is stored in [`container_logs.txt`](./container_logs.txt). Relevant excerpts:
+The output is stored in [`task_1_docker_container_logs.txt`](./task_1_docker_container_logs.txt). Relevant excerpts:
 
 ```text
 node_app  | Node server listening on port 3000
