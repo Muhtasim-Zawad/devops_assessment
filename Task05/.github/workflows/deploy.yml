@@ -1,0 +1,69 @@
+name: Build, Scan, Deploy & Verify
+
+on:
+  push:
+    branches: [ "main" ]
+
+env:
+  IMAGE_NAME: minimal-node-app
+  DEPLOYMENT_NAME: minimal-node-app
+  SERVICE_NAME: minimal-node-app-svc
+  NAMESPACE: default
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Compute version tag
+        id: meta
+        run: |
+          SHA=$(git rev-parse --short HEAD)
+          echo "tag=v${{ github.run_number }}-${SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Build Docker image
+        run: |
+          IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }}"
+          docker build -t "${IMAGE}" -f Dockerfile .
+
+      - name: Trivy vulnerability scan
+        run: |
+          IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }}"
+          trivy image --severity HIGH,CRITICAL --ignore-unfixed --no-progress "${IMAGE}"
+
+      - name: Push to Docker Hub
+        run: |
+          echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+          IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }}"
+          docker push "${IMAGE}"
+
+      - name: Deploy to k3d cluster
+        id: k8s_deploy
+        run: |
+          IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }}"
+          kubectl apply -n "${{ env.NAMESPACE }}" -f k8s/service.yaml
+          kubectl apply -n "${{ env.NAMESPACE }}" -f k8s/deployment.yaml
+          kubectl set image -n "${{ env.NAMESPACE }}" "deployment/${{ env.DEPLOYMENT_NAME }}" "app=${IMAGE}"
+          kubectl set env -n "${{ env.NAMESPACE }}" "deployment/${{ env.DEPLOYMENT_NAME }}" "APP_VERSION=${{ steps.meta.outputs.tag }}"
+          kubectl rollout status -n "${{ env.NAMESPACE }}" "deployment/${{ env.DEPLOYMENT_NAME }}" --timeout=120s
+
+      - name: Post-deployment health check
+        id: health_check
+        run: |
+          set -euo pipefail
+          kubectl port-forward -n "${{ env.NAMESPACE }}" "svc/${{ env.SERVICE_NAME }}" 18080:80 >/tmp/pf.log 2>&1 &
+          PF_PID=$!
+          trap 'kill "${PF_PID}" 2>/dev/null || true' EXIT
+          sleep 2
+
+          BODY=$(curl -fsS --max-time 5 http://127.0.0.1:18080/healthz)
+          echo "Health response: ${BODY}"
+          echo "${BODY}" | grep -q '"status":"ok"'
+
+      - name: Rollback on deploy or health failure
+        if: failure() && (steps.k8s_deploy.outcome == 'failure' || steps.health_check.outcome == 'failure')
+        run: |
+          kubectl rollout undo -n "${{ env.NAMESPACE }}" "deployment/${{ env.DEPLOYMENT_NAME }}"
+          kubectl rollout status -n "${{ env.NAMESPACE }}" "deployment/${{ env.DEPLOYMENT_NAME }}" --timeout=120s
