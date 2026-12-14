@@ -385,34 +385,35 @@ exact gaps.
 
 ## 8. CI/CD Architecture
 
-No CI/CD pipeline is implemented in this repository. The current workflow is manual:
-
-```text
-docker build --build-arg VERSION=v1 -t <registry>/node-pg-app:v1 .
-docker push <registry>/node-pg-app:v1
-kubectl -n app set image deployment/web web=<registry>/node-pg-app:v2
-kubectl -n app rollout status deployment/web
-kubectl -n app rollout undo deployment/web   # if the health check fails
-```
-
-The intended pipeline (Task 5, not yet implemented) is:
+Task 5 is implemented in [`Task05/`](../Task05) as a GitHub Actions workflow running on a
+self-hosted Linux runner. Every push to `main` follows this path:
 
 ```mermaid
 flowchart LR
-    P[Developer push] --> G[Git repository]
-    G --> CI[CI pipeline]
-    CI --> B[Build image]
-    B --> S[Security scan]
-    S --> R[Push to registry]
-    R --> D[Deploy to Kubernetes]
-    D --> H[Health check]
-    H -->|success| OK[Complete]
-    H -->|failure| RB[Rollback]
+    P[Developer push to main] --> G[GitHub repository]
+    G --> CI[GitHub Actions<br/>self-hosted runner]
+    CI --> B[Build image<br/>vN-shortsha]
+    B --> S[Trivy scan<br/>HIGH/CRITICAL]
+    S --> R[Push to Docker Hub]
+    R --> D[Deploy to k3d<br/>set image + APP_VERSION]
+    D --> H[Rollout status<br/>120s timeout]
+    H --> HC[Post-deploy health check<br/>curl /healthz]
+    HC -->|success| OK[Complete]
+    H -->|failure| RB[rollout undo]
+    HC -->|failure| RB
 ```
 
-The Deployment already uses a rolling update strategy and liveness/readiness probes, so a pipeline
-only needs to build, scan, tag, push, update the image, wait for rollout status and roll back on
-failure. Task 5 remains open; see the README checklist.
+The pipeline builds the minimal Node.js service in `Task05/app/`, tags the image
+`v<run_number>-<short_sha>`, and pushes `zawad131/minimal-node-app` to Docker Hub. The Deployment
+uses a rolling update strategy (`maxSurge: 1`, `maxUnavailable: 0`) and readiness/liveness probes,
+so a failed release never receives traffic; `kubectl rollout status` gates the pipeline, and
+`kubectl rollout undo` reverts the Deployment when the rollout or the health check fails.
+
+The same pipeline applies to the Task 2 application: change `IMAGE_NAME`, the `Dockerfile` and the
+health path, and point `kubectl set image` at `deployment/web` in namespace `app`. Registry
+credentials live in GitHub secrets (`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`); the self-hosted
+runner supplies the kubeconfig. Full usage and evidence are in
+[`Task05/README.md`](../Task05/README.md).
 
 ---
 

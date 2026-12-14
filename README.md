@@ -1,10 +1,12 @@
 # DevOps Assessment — Docker & Kubernetes Infrastructure
 
-A small **Node.js + PostgreSQL** application deployed two ways:
+A small **Node.js + PostgreSQL** application deployed two ways, plus an automated delivery pipeline:
 
 1. **Docker Compose** — a three-tier stack with Nginx, a Node.js API and PostgreSQL.
 2. **Kubernetes** — a three-node k3s cluster with Gateway API ingress, NetworkPolicies,
    persistent storage, backups and RBAC.
+3. **CI/CD (Task 5)** — a GitHub Actions pipeline that builds, scans, tags, pushes and rolls out
+   the container image to Kubernetes, with a health check and automatic rollback.
 
 > **Note on the application:** the workload is a purpose-built dummy application rather than a
 > large open-source project. Selecting an existing open-source application was not a mandatory
@@ -51,6 +53,14 @@ A small **Node.js + PostgreSQL** application deployed two ways:
 │   ├── disaster-recovery.md
 │   ├── task_1_docker_documentation.md
 │   └── task_1_docker_container_logs.txt
+├── Task05/                           # Task 5 — CI/CD
+│   ├── .github/workflows/deploy.yml  # build → scan → push → deploy → health check → rollback
+│   ├── app/                          # Minimal Node.js service
+│   ├── k8s/                          # Deployment + Service
+│   ├── scripts/setup-k3d.sh          # 3-node k3d cluster
+│   ├── Dockerfile
+│   ├── pipeline_flow_pic.png         # successful GitHub Actions run
+│   └── README.md
 └── README.md
 ```
 
@@ -177,7 +187,7 @@ Legend:
 | Task 2 — Kubernetes Cluster & Deployment | ✅ Done | 3-node k3s, Deployments, Services, Gateway, ConfigMaps/Secrets, HPA, probes, RBAC, node-failure tolerations |
 | Task 3 — Networking & Load Balancing | ✅ Done | Flannel/CoreDNS, NGINX Gateway Fabric, NodePort, NetworkPolicies, TLS config, troubleshooting guide |
 | Task 4 — Database & Storage | ✅ Done | PostgreSQL, PV/PVC, Secrets, backup CronJob, restore Job, exporter, storage check; database metric scraping waits on Task 6; bonus HA not attempted |
-| Task 5 — Application & CI/CD | ⚠️ Partial | Image build/push and Kubernetes rollout/rollback are manual; no CI/CD pipeline |
+| Task 5 — Application & CI/CD | ✅ Done | GitHub Actions pipeline: build, Trivy scan, version tag, Docker Hub push, k3d rollout, health check, auto-rollback |
 | Task 6 — Monitoring, Logging & Troubleshooting | ⚠️ Partial | Probes + postgres-exporter only; no Prometheus/Grafana/Loki/alerting |
 | Task 7 — Security & Documentation | ⚠️ Partial | RBAC, secrets, NetworkPolicies, TLS, limits and docs done; no securityContext/PSA/ResourceQuota |
 
@@ -260,23 +270,32 @@ deployment configuration, RBAC configuration and Kubernetes troubleshooting docu
 
 ---
 
-### Task 5 — Application Deployment & CI/CD (15 marks) — ⚠️ Partial
+### Task 5 — Application Deployment & CI/CD (15 marks) — ✅ Done
 
-- [x] Select an application — dummy Node.js + PostgreSQL application (allowed; open-source selection was not mandatory).
-- [x] Build a Docker image — `kubernetes/app/Dockerfile`; image `docker.io/zawad131/node-pg-app:v1`.
-- [x] Push the image to Docker Hub — image reference in `k8s/05-app.yaml`; push performed manually.
-- [ ] Create a CI/CD pipeline using Jenkins or GitHub Actions — **no pipeline configuration in the repository.**
-- [ ] Automate Docker image building — **manual `docker build`.**
-- [ ] Automate image pushing to the registry — **manual `docker push`.**
-- [ ] Automate Kubernetes deployment — **manual `kubectl apply`/`set image`.**
-- [x] Implement image version tagging — `v1` tag and `VERSION` build argument.
-- [x] Configure rolling deployment — `RollingUpdate`, `maxSurge: 1`, `maxUnavailable: 0`.
-- [x] Implement deployment rollback — `kubectl rollout undo` documented; not automated by a pipeline.
-- [ ] Implement a post-deployment health check — liveness/readiness probes exist, but there is no pipeline gate that checks them.
+Implemented in [`Task05/`](./Task05) with a GitHub Actions pipeline running on a self-hosted
+runner. Full documentation, including the pipeline screenshot and runner log, is in
+[`Task05/README.md`](./Task05/README.md).
 
-**Remaining work:** add `.github/workflows/ci-cd.yml` (or a `Jenkinsfile`) that builds, scans,
-tags, pushes, runs `kubectl set image`, waits for `kubectl rollout status`, and runs
-`kubectl rollout undo` on failure. Store the kubeconfig and registry credentials as CI secrets.
+> The pipeline runs in the separate `ci_cd_pipeline_practice` repository. Because GitHub only reads
+> `.github/workflows/` from a repository root, move `Task05/.github/workflows/deploy.yml` to the
+> root (and adjust the build context) to enable it in this repository.
+
+- [x] Select an application — minimal Node.js service in `Task05/app/` (the pipeline is image-agnostic).
+- [x] Build a Docker image — `Task05/Dockerfile` (`node:26-alpine`, non-root user); built by the `Build Docker image` step.
+- [x] Push the image to Docker Hub — `zawad131/minimal-node-app`, pushed by the `Push to Docker Hub` step.
+- [x] Create a CI/CD pipeline using Jenkins or GitHub Actions — `.github/workflows/deploy.yml`, triggered on push to `main`.
+- [x] Automate Docker image building — every pipeline run builds the image.
+- [x] Automate image pushing to the registry — `docker login` + `docker push`, gated on the Trivy scan passing.
+- [x] Automate Kubernetes deployment — `kubectl apply`, `set image`, `set env`, `rollout status --timeout=120s`.
+- [x] Implement image version tagging — `v<run_number>-<short_sha>`, also injected as `APP_VERSION`.
+- [x] Configure rolling deployment — `RollingUpdate`, `maxSurge: 1`, `maxUnavailable: 0`, 2 replicas.
+- [x] Implement deployment rollback — automatic `kubectl rollout undo` when the deploy or health step fails (plus manual `--to-revision`).
+- [x] Implement a post-deployment health check — port-forward to the Service and assert `/healthz` returns `"status":"ok"`; Trivy adds a pre-deploy security gate.
+
+**Deliverables:** `Task05/Dockerfile`, `Task05/.github/workflows/deploy.yml`,
+`Task05/k8s/deployment.yaml`, `Task05/k8s/service.yaml`, `Task05/scripts/setup-k3d.sh`, the
+pipeline screenshot `Task05/pipeline_flow_pic.png` and the task guide
+[`Task05/README.md`](./Task05/README.md).
 
 ---
 
@@ -322,12 +341,12 @@ and a real secret-management solution.
 
 | Priority | Gap | Suggested fix |
 |----------|-----|---------------|
-| High | No CI/CD pipeline (Task 5) | GitHub Actions or Jenkins: build → scan → push → deploy → health check → rollback |
 | High | No Prometheus/Grafana/Loki (Task 6) | Install kube-prometheus-stack and Loki/Promtail; scrape `postgres:9187` |
 | High | Demo secrets committed | Rotate credentials and use Sealed Secrets/External Secrets |
 | Medium | No container security contexts / PSA (Task 7) | Add `securityContext`, namespace PSA labels, `ResourceQuota`, `LimitRange` |
 | Medium | No off-site backups | Upload dumps to S3/MinIO; test restores regularly |
 | Medium | `hostPath` PVs pin PostgreSQL to `k8s-worker1` | Use a CSI StorageClass or a replicated database |
+| Low | Pipeline targets a local k3d cluster | Point the workflow at a shared cluster and store `KUBECONFIG` as a secret for hosted runners |
 | Low | No database HA/replication bonus | Add a primary/replica setup with failover |
 | Low | TLS secret not in Git | Expected: generate it on the cluster; document issuance/rotation |
 
@@ -347,7 +366,14 @@ kubectl get gateway,httproute -A
 kubectl get networkpolicy -A
 kubectl -n app rollout status deployment/web
 kubectl -n db rollout status deployment/postgres
+
+# CI/CD (Task 5)
+gh run list --workflow=deploy.yml --limit 5     # in the ci_cd_pipeline_practice repo
+kubectl get deploy,po,svc -l app=minimal-node-app
+kubectl rollout history deployment/minimal-node-app
+curl -s http://127.0.0.1:8080/healthz   # after: kubectl port-forward svc/minimal-node-app-svc 8080:80
 ```
 
 Detailed checks: [`documentation/deployment.md`](./documentation/deployment.md).
 Failure diagnosis: [`documentation/troubleshooting.md`](./documentation/troubleshooting.md).
+CI/CD guide: [`Task05/README.md`](./Task05/README.md).
